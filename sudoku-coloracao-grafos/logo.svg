@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Sudoku Lab">
+  <rect width="128" height="128" rx="28" fill="#155746"/>
+  <g stroke="#d5e5d8" stroke-opacity=".45" stroke-width="3">
+    <path d="M44 20v88M84 20v88M20 44h88M20 84h88"/>
+  </g>
+  <text x="64" y="83" text-anchor="middle" font-family="system-ui, sans-serif" font-size="60" font-weight="700" fill="#fffefa">9</text>
+  <circle cx="102" cy="25" r="9" fill="#e57652"/>
+</svg>
