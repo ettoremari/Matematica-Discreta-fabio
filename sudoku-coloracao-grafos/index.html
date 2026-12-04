@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f5ed" />
+    <meta name="description" content="Explore a coloração de grafos resolvendo um Sudoku 9 × 9." />
+    <title>Sudoku Lab — Coloração de Grafos</title>
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Sudoku Lab, início">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b>9</b></span>
+        <span class="brand-copy">
+          <span class="brand-name">Sudoku <strong>Lab</strong></span>
+          <span class="brand-subtitle">ATIVIDADE 4 · TEORIA DOS GRAFOS</span>
+        </span>
+      </a>
+      <div class="engine-pill"><span class="pulse-dot" aria-hidden="true"></span> Motor de coloração local</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span>LABORATÓRIO INTERATIVO</span><span class="eyebrow-line" aria-hidden="true"></span><span>01 — 09</span></p>
+          <h1 id="page-title">81 vértices.<br /><em>Nove cores.</em></h1>
+          <p class="intro-text">Um Sudoku é mais do que um quebra-cabeça: é um grafo de restrições. Escolha as pistas e acompanhe o algoritmo colorindo cada vértice até completar o tabuleiro.</p>
+        </div>
+        <div class="intro-note" aria-label="Resumo do modelo matemático">
+          <span class="note-label">MODELO DO TABULEIRO</span>
+          <div class="model-equation"><strong>G</strong><span>=</span><span>(<b>V</b>, <b>E</b>)</span></div>
+          <div class="model-legend"><span><i class="legend-node"></i> 81 vértices</span><span><i class="legend-edge"></i> 810 arestas</span></div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Área interativa do Sudoku">
+        <article class="board-card">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">DESAFIO ATUAL</p>
+              <h2>Tabuleiro Sudoku <span class="dimension-tag">9 × 9</span></h2>
+            </div>
+            <span class="puzzle-number" id="puzzle-number">SUDOKU Nº 01</span>
+          </div>
+          <div class="board-wrap">
+            <table class="sudoku-board" aria-label="Tabuleiro Sudoku 9 por 9">
+              <caption class="visually-hidden">Sudoku atual. As pistas originais estão em azul-escuro e os valores encontrados pelo algoritmo em verde.</caption>
+              <tbody id="board-body"></tbody>
+            </table>
+          </div>
+          <div class="board-legend" aria-label="Legenda do tabuleiro">
+            <span><i class="legend-swatch given-swatch"></i> Pista inicial</span>
+            <span><i class="legend-swatch solved-swatch"></i> Cor atribuída pelo algoritmo</span>
+            <span><i class="legend-swatch empty-swatch"></i> Vértice sem cor</span>
+          </div>
+          <div class="coloring-progress" aria-label="Progresso da coloração do grafo">
+            <div class="coloring-progress-top"><span>VÉRTICES COLORIDOS</span><output id="coloring-progress-count">30 / 81</output></div>
+            <div class="coloring-progress-track" id="coloring-progress-track" role="progressbar" aria-label="Vértices do grafo coloridos" aria-valuemin="0" aria-valuemax="81" aria-valuenow="30"><span id="coloring-progress-fill"></span></div>
+            <p id="coloring-step">As pistas iniciais já estão pré-coloridas no grafo.</p>
+          </div>
+          <div class="board-footnote"><span class="footnote-mark" aria-hidden="true">i</span><span>Cada célula vazia é um vértice. O algoritmo atualiza a coloração enquanto procura uma solução válida; as pistas originais ficam fixas.</span></div>
+        </article>
+
+        <aside class="control-card" aria-labelledby="controls-title">
+          <div class="control-topline"><span class="control-index">01</span><span class="control-rule" aria-hidden="true"></span><span class="section-kicker">CONFIGURE</span></div>
+          <h2 id="controls-title">Defina seu<br />ponto de partida.</h2>
+          <p class="control-description">Mais pistas dão mais cores pré-fixadas ao grafo. O mínimo aceito é 17.</p>
+
+          <div class="clue-control">
+            <div class="clue-label-row"><label for="clue-range">Pistas iniciais</label><output id="clue-count" for="clue-range">30</output></div>
+            <input id="clue-range" type="range" min="17" max="81" value="30" step="1" aria-describedby="range-hint" />
+            <div class="range-ends" id="range-hint"><span>17 · mínimo</span><span>81 · completo</span></div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="button button-primary" id="generate-btn" type="button"><span class="button-icon" aria-hidden="true">↻</span> Gerar novo tabuleiro</button>
+            <button class="button button-secondary" id="solve-btn" type="button"><span class="button-icon solve-icon" aria-hidden="true">✳</span> Colorir e resolver</button>
+          </div>
+
+          <div class="status-box" id="status-box" role="status" aria-live="polite">
+            <span class="status-indicator" id="status-indicator" aria-hidden="true"></span>
+            <div><span class="status-label">ESTADO DO ALGORITMO</span><p id="status-message">Pronto para resolver</p></div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric"><span class="metric-label">TEMPO DE RESOLUÇÃO</span><strong id="solve-time">—</strong></div>
+            <div class="metric"><span class="metric-label">ESTADOS EXPLORADOS</span><strong id="solve-nodes">—</strong></div>
+          </div>
+          <p class="uniqueness-note"><span aria-hidden="true">↗</span> 17 é o mínimo teórico para uma solução única — este gerador garante ao menos uma solução válida.</p>
+        </aside>
+      </section>
+
+      <section class="graph-section" aria-labelledby="graph-title">
+        <div class="section-heading-block">
+          <p class="eyebrow"><span>A IDEIA POR TRÁS DO JOGO</span><span class="eyebrow-line" aria-hidden="true"></span><span>02 — 09</span></p>
+          <h2 id="graph-title">Como o Sudoku vira <em>um grafo?</em></h2>
+          <p>Uma tradução simples: células viram vértices, regras viram arestas e números viram cores.</p>
+        </div>
+        <div class="graph-cards">
+          <article class="graph-card">
+            <div class="graph-card-top"><span class="graph-step">01</span><span class="mini-graph nodes-illustration" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b><b></b></span></div>
+            <h3>Células são vértices</h3>
+            <p>Cada uma das 81 casas do tabuleiro é um vértice do grafo. As pistas começam pré-coloridas e não podem mudar.</p>
+            <span class="graph-card-stat">V = 81 vértices</span>
+          </article>
+          <article class="graph-card">
+            <div class="graph-card-top"><span class="graph-step">02</span><span class="mini-graph edges-illustration" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></span></div>
+            <h3>Regras são arestas</h3>
+            <p>Casas na mesma linha, coluna ou bloco 3 × 3 são adjacentes. Cada vértice tem 20 vizinhos distintos.</p>
+            <span class="graph-card-stat">E = 810 arestas</span>
+          </article>
+          <article class="graph-card">
+            <div class="graph-card-top"><span class="graph-step">03</span><span class="mini-color-set" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></div>
+            <h3>Números são cores</h3>
+            <p>As nove cores disponíveis são os números de 1 a 9. Vértices ligados por uma aresta nunca podem ter a mesma cor.</p>
+            <span class="graph-card-stat">Cores = {1, 2, …, 9}</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="method-section" aria-labelledby="method-title">
+        <div class="method-heading">
+          <div><p class="eyebrow"><span>MÉTODO E VALIDAÇÃO</span><span class="eyebrow-line" aria-hidden="true"></span><span>03 — 09</span></p><h2 id="method-title">Colorir sem <em>conflitos.</em></h2></div>
+          <span class="method-chip">DSATUR + MRV + backtracking</span>
+        </div>
+        <div class="method-content">
+          <div class="method-step"><span class="method-index">A</span><div><h3>Escolha do próximo vértice</h3><p>O algoritmo de retrocesso escolhe a célula vazia com o menor domínio de candidatos (MRV). Empates favorecem o vértice com mais cores já presentes entre os vizinhos — a heurística DSATUR — e depois o maior grau residual.</p></div></div>
+          <div class="method-step"><span class="method-index">B</span><div><h3>Atribuição e retrocesso</h3><p>Uma cor legal é atribuída de cada vez. Se uma escolha levar a um conflito futuro, ela é desfeita e a próxima cor candidata é tentada. Máscaras de bits tornam rápida a remoção das cores já usadas na linha, coluna e bloco.</p></div></div>
+          <div class="method-step"><span class="method-index">C</span><div><h3>Verificação da solução</h3><p>Ao concluir, o programa confirma que a grade está completa, que cada linha, coluna e região contém os números de 1 a 9 sem repetição e que todas as pistas originais permaneceram intactas.</p></div></div>
+        </div>
+        <p class="method-note"><span aria-hidden="true">✳</span><span><strong>Importante:</strong> a atividade exige ao menos uma solução. Um tabuleiro com 17 pistas pode ter mais de uma; o programa encontra uma solução válida, mas não executa uma prova de unicidade.</span></p>
+      </section>
+    </main>
+
+    <footer class="footer"><span>Sudoku Lab <span aria-hidden="true">·</span> Atividade 4</span><span>Uma demonstração de coloração de grafos, executada neste dispositivo.</span></footer>
+  </body>
+</html>
